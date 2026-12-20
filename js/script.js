@@ -339,8 +339,8 @@ langToggle.addEventListener('click', () => {
    TYPING ANIMATION
 ============================================ */
 const typedPhrases = {
-  en: ['IT Consultant', 'Freelancer', 'MBA Graduate', 'Multilingual Professional'],
-  kr: ['IT 컨설턴트', '프리랜서', 'MBA 졸업생', '다국어 전문가']
+  en: ['IT & Business Consultant', 'Korea–Vietnam Bridge', 'MBA Graduate', 'Trilingual Professional'],
+  kr: ['IT·비즈니스 컨설턴트', '한–베 비즈니스 브릿지', 'MBA 졸업', '3개 국어 인재']
 };
 
 let typedIndex = 0, charIndex = 0, isDeleting = false, typedTimeout;
