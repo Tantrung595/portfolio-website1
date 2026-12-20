@@ -4319,8 +4319,13 @@ html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
   --border: rgba(122,62,38,0.22);
   --glow: transparent;
 }
-body { background: var(--sand); }
-section, #hero, footer { background: var(--sand) !important; background-image: none !important; }
+body {
+  background-color: var(--sand);
+  background-image: url('../images/sand-texture.jpg');
+  background-size: 600px auto;
+  background-repeat: repeat;
+}
+section, #hero, footer { background: transparent !important; background-image: none !important; }
 ::selection { background: var(--cobalt); color: #fff; }
 
 /* No blurred colour blobs */
@@ -4395,3 +4400,41 @@ body:not(.admin-edit) .proj-empty-hint { display: none; }
 
 /* Dim inactive slideshow thumbs with brown, not a sand veil */
 .slide-arrow { background: var(--card) !important; color: var(--terracotta) !important; border: 1px solid var(--border) !important; }
+
+/* ==========================================================
+   SAND BEACH DEPTH
+   Textured sand ground; cards sit on it like paper with soft
+   sun shadows. Serif display type for headings.
+========================================================== */
+#particles { display: none !important; }
+.edu-card, .exp-card, .cert-card, .act-item, .skill-block, .ccard, .contact-form-wrap, .info-card, .lang-card, .proj-card {
+  background: rgba(240,222,202,0.82) !important;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  border: 1px solid rgba(122,62,38,0.18) !important;
+  box-shadow: 0 1px 0 rgba(255,248,238,0.6) inset, 0 10px 28px -12px rgba(90,50,25,0.35), 0 2px 6px rgba(90,50,25,0.08) !important;
+}
+.skill-row, .lang-card { background: rgba(246,232,216,0.85) !important; }
+.edu-card:hover, .exp-card:hover, .cert-card:hover, .act-item:hover, .ccard:hover {
+  box-shadow: 0 1px 0 rgba(255,248,238,0.6) inset, 0 18px 36px -14px rgba(90,50,25,0.45), 0 3px 8px rgba(90,50,25,0.1) !important;
+}
+.proj-empty { background: rgba(240,222,202,0.55); border-color: rgba(122,62,38,0.3) !important; }
+#navbar, #navbar.scrolled {
+  background: rgba(223,191,160,0.78) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: 0 6px 20px -14px rgba(90,50,25,0.5);
+}
+.mobile-menu { background: rgba(223,191,160,0.96) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hero-photo { box-shadow: 18px 22px 40px -18px rgba(70,38,20,0.55) !important; }
+.btn-primary { box-shadow: 0 8px 18px -8px rgba(122,62,38,0.6) !important; }
+.cf-submit { box-shadow: 0 8px 18px -8px rgba(12,69,176,0.55); }
+.hero-name, .name-line, .section-header h2 {
+  font-family: 'Playfair Display', 'Noto Sans KR', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[lang="ko"] .hero-name, html[lang="ko"] .name-line, html[lang="ko"] .section-header h2 { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; }
+.section-header h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
+footer { background: rgba(223,191,160,0.55) !important; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+
+/* Text sitting directly on the sand: faint light edge for legibility */
+.hero-desc, .about-content > p, .cf-desc, .stat-label, .hero-tag, .section-header h2, .edu-year, footer p { text-shadow: 0 1px 1px rgba(250,238,222,0.75); }
