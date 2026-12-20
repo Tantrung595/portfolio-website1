@@ -4097,3 +4097,21 @@ footer p { text-align: center; }
   border-radius: 50%;
   background: var(--a1);
 }
+
+/* ==========================================
+   NAVBAR FIT ON SMALL LAPTOPS / TABLET LANDSCAPE
+   The full link row + right-side controls need ~1200px; below
+   that the language toggle was pushed off-screen.
+========================================== */
+@media (max-width: 1279px) {
+  .nav-links { gap: 1.4rem; }
+  .nav-right { gap: 0.6rem; }
+}
+@media (max-width: 1149px) {
+  .nav-links { display: none; }
+  .menu-toggle { display: flex; }
+  .mobile-menu { max-height: calc(100vh - 65px); overflow-y: auto; }
+}
+
+/* Korean: break between words, not inside them */
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
