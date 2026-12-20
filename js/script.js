@@ -2514,10 +2514,15 @@ var SectionAdmin = (function () {
 })();
 
 /* ============================================
-   BACKGROUND MUSIC + PLAYLIST MANAGER
+   BACKGROUND MUSIC (featured YouTube song + admin MP3 playlist)
 ============================================ */
 (function () {
   var PLAYLIST_KEY = 'ntt_playlist';
+  /* Featured song: streamed from the official YouTube video (no audio file is hosted here) */
+  var FEATURED = {
+    name: "We Don't Talk Anymore · Charlie Puth ft. Selena Gomez",
+    yt: '3AtDnEC4zak'
+  };
 
   var audio     = document.getElementById('bgMusic');
   var player    = document.getElementById('vinylPlayer');
@@ -2535,38 +2540,91 @@ var SectionAdmin = (function () {
 
   if (!audio || !player) return;
 
-  var playlist = [];
-  var idx      = 0;
-  var playing  = false;
-  var unmuted  = false;
+  var extra   = [];   /* admin-managed MP3 tracks, after the featured song */
+  var idx     = 0;
+  var playing = false;
+
+  function playlist() { return [FEATURED].concat(extra); }
+  function cur() { return playlist()[idx]; }
+  function isYT(t) { return !!(t && t.yt); }
+  function nameOf(t) { return t.name || t.title || t.file || t.src || ''; }
 
   function loadPlaylist() {
     try {
       var stored = JSON.parse(localStorage.getItem(PLAYLIST_KEY));
-      playlist = (stored && stored.length) ? stored : [];
-    } catch(e) { playlist = []; }
+      extra = (stored && stored.length) ? stored : [];
+    } catch(e) { extra = []; }
   }
-
   function savePlaylist() {
-    try { localStorage.setItem(PLAYLIST_KEY, JSON.stringify(playlist)); } catch(e) {}
+    try { localStorage.setItem(PLAYLIST_KEY, JSON.stringify(extra)); } catch(e) {}
   }
 
-  function loadTrack(i, autoplay) {
-    if (!playlist.length) return;
-    idx = ((i % playlist.length) + playlist.length) % playlist.length;
-    var track = playlist[idx];
-    audio.src  = 'music/' + (track.file || track.src);
-    audio.loop = (playlist.length === 1);
-    if (titleEl) titleEl.textContent = track.name || track.title || track.file || track.src;
-    if (autoplay) {
-      audio.muted = !unmuted;
-      audio.play().then(function() {
-        setUI(true);
-        if (unmuted) fadeIn(); else audio.volume = 0.45;
-      }).catch(function() { setUI(false); });
-    }
+  function setUI(on) {
+    playing = on;
+    player.classList.toggle('playing', on);
+    playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function showTitle() { if (titleEl) titleEl.textContent = nameOf(cur()); }
+
+  /* ── YouTube engine (visible mini player, as YouTube's terms require) ── */
+  var yt = null, ytReady = false, ytWanted = false, ytApiLoading = false;
+  var mini = document.createElement('div');
+  mini.className = 'yt-mini';
+  mini.setAttribute('role', 'region');
+  mini.setAttribute('aria-label', 'Music player');
+  mini.innerHTML =
+    '<div class="yt-mini-bar"><span class="yt-mini-title" title="' + escMm(FEATURED.name) + '">♪ We Don\'t Talk Anymore</span>' +
+    '<button type="button" class="yt-mini-close" aria-label="Close">✕</button></div>' +
+    '<div class="yt-mini-frame"><div id="ytMiniFrame"></div></div>';
+  document.body.appendChild(mini);
+  mini.querySelector('.yt-mini-close').addEventListener('click', function(e) {
+    e.stopPropagation(); ytPause(); mini.classList.remove('show');
+  });
+
+  function ytEnsure() {
+    if (yt || ytApiLoading) return;
+    ytApiLoading = true;
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function() {
+      if (typeof prev === 'function') try { prev(); } catch(e) {}
+      yt = new YT.Player('ytMiniFrame', {
+        width: '100%', height: '100%',
+        videoId: FEATURED.yt,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: function() {
+            ytReady = true;
+            yt.setVolume(45);
+            if (ytWanted) yt.playVideo();
+          },
+          onStateChange: function(ev) {
+            if (!isYT(cur())) return;
+            if (ev.data === YT.PlayerState.PLAYING) setUI(true);
+            else if (ev.data === YT.PlayerState.PAUSED) setUI(false);
+            else if (ev.data === YT.PlayerState.ENDED) { yt.seekTo(0); yt.playVideo(); }
+          }
+        }
+      });
+    };
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onerror = function() { ytApiLoading = false; setUI(false); };
+    document.head.appendChild(s);
+  }
+  function ytPlay() {
+    ytWanted = true;
+    mini.classList.add('show');
+    if (ytReady) yt.playVideo(); else ytEnsure();
+    setUI(true);
+  }
+  function ytPause() {
+    ytWanted = false;
+    if (ytReady) yt.pauseVideo();
+    setUI(false);
   }
 
+  /* ── MP3 engine for admin-added tracks ── */
   function fadeIn() {
     audio.volume = 0;
     var t = setInterval(function() {
@@ -2574,115 +2632,75 @@ var SectionAdmin = (function () {
       if (audio.volume >= 0.45) clearInterval(t);
     }, 60);
   }
-
   function fadeOut(cb) {
     var t = setInterval(function() {
       audio.volume = Math.max(audio.volume - 0.06, 0);
       if (audio.volume <= 0) { clearInterval(t); if (cb) cb(); }
     }, 50);
   }
+  audio.addEventListener('ended', function() { go(idx + 1); });
 
-  function setUI(on) {
-    playing = on;
-    if (player) player.classList.toggle('playing', on);
+  /* ── Common controls ── */
+  function stopCurrent(cb) {
+    if (isYT(cur())) { ytPause(); cb && cb(); }
+    else if (!audio.paused) fadeOut(function() { audio.pause(); cb && cb(); });
+    else { cb && cb(); }
   }
-
-  audio.addEventListener('ended', function() {
-    if (playlist.length > 1) loadTrack(idx + 1, true);
-    else loadTrack(idx, true);
-  });
-
-  function tryAutoplay() {
-    if (!playlist.length) return;
-    loadTrack(0, false);
-    audio.muted  = false;
-    audio.volume = 0.45;
-    audio.play().then(function() {
-      setUI(true);
-      unmuted = true;
-      document.removeEventListener('click',   unmute);
-      document.removeEventListener('scroll',  unmute);
-      document.removeEventListener('keydown', unmute);
-    }).catch(function() {
-      audio.muted  = true;
-      audio.volume = 0.45;
-      audio.play().then(function() { setUI(true); }).catch(function() {});
+  function playCurrent() {
+    var t = cur();
+    if (isYT(t)) { ytPlay(); return; }
+    mini.classList.remove('show');
+    var src = 'music/' + (t.file || t.src);
+    if (audio.getAttribute('src') !== src) audio.src = src;
+    audio.muted = false;
+    audio.play().then(function() { setUI(true); fadeIn(); }).catch(function() { setUI(false); });
+  }
+  function go(i) {
+    var n = playlist().length;
+    stopCurrent(function() {
+      idx = ((i % n) + n) % n;
+      showTitle();
+      playCurrent();
+      renderMmList();
     });
   }
 
-  window.addEventListener('load', function() {
-    loadPlaylist();
-    tryAutoplay();
-  });
-
-  function unmute() {
-    if (unmuted) return;
-    unmuted = true;
-    document.removeEventListener('click',   unmute);
-    document.removeEventListener('scroll',  unmute);
-    document.removeEventListener('keydown', unmute);
-    if (audio.paused) {
-      audio.muted = false;
-      audio.play().then(function() { setUI(true); fadeIn(); }).catch(function() {});
-    } else {
-      audio.muted  = false;
-      audio.volume = 0;
-      fadeIn();
-    }
-  }
-  document.addEventListener('click',   unmute, { passive: true });
-  document.addEventListener('scroll',  unmute, { once: true, passive: true });
-  document.addEventListener('keydown', unmute, { once: true });
-
   playBtn.addEventListener('click', function(e) {
     e.stopPropagation();
-    unmute();
-    if (playing) {
-      fadeOut(function() { audio.pause(); setUI(false); });
-    } else {
-      audio.muted = false;
-      audio.play().then(function() { setUI(true); fadeIn(); }).catch(function() {});
-    }
+    if (playing) stopCurrent(); else playCurrent();
   });
+  prevBtn.addEventListener('click', function(e) { e.stopPropagation(); go(idx - 1); });
+  nextBtn.addEventListener('click', function(e) { e.stopPropagation(); go(idx + 1); });
 
-  prevBtn.addEventListener('click', function(e) {
-    e.stopPropagation(); unmute();
-    if (playing) fadeOut(function() { audio.pause(); loadTrack(idx - 1, true); });
-    else loadTrack(idx - 1, true);
-  });
+  function syncSideButtons() {
+    var single = playlist().length < 2;
+    prevBtn.hidden = single; nextBtn.hidden = single;
+  }
 
-  nextBtn.addEventListener('click', function(e) {
-    e.stopPropagation(); unmute();
-    fadeOut(function() { audio.pause(); loadTrack(idx + 1, true); });
-  });
-
+  /* ── Admin playlist manager (extra MP3 tracks) ── */
   function renderMmList() {
     if (!mmList) return;
     mmList.innerHTML = '';
-    playlist.forEach(function(track, i) {
+    extra.forEach(function(track, i) {
+      var pi = i + 1;
       var row = document.createElement('div');
-      row.className = 'mm-item' + (i === idx ? ' active' : '');
+      row.className = 'mm-item' + (pi === idx ? ' active' : '');
       row.innerHTML =
-        '<span class="mm-item-icon">' + (i === idx && playing ? '🎵' : '🎶') + '</span>' +
+        '<span class="mm-item-icon">' + (pi === idx && playing ? '🎵' : '🎶') + '</span>' +
         '<div class="mm-item-info">' +
-          '<div class="mm-item-name">' + escMm(track.name || track.title || track.file || track.src) + '</div>' +
+          '<div class="mm-item-name">' + escMm(nameOf(track)) + '</div>' +
           '<div class="mm-item-file">' + escMm(track.file || track.src) + '</div>' +
         '</div>';
       var del = document.createElement('button');
       del.className = 'mm-item-del'; del.title = 'Remove'; del.textContent = '✕';
-      (function(ti) {
-        del.addEventListener('click', function() {
-          playlist.splice(ti, 1);
-          savePlaylist();
-          if (idx >= playlist.length) idx = Math.max(0, playlist.length - 1);
-          if (playlist.length) loadTrack(idx, false); else setUI(false);
-          renderMmList();
-        });
-        row.addEventListener('click', function(e) {
-          if (e.target === del) return;
-          fadeOut(function() { audio.pause(); loadTrack(ti, true); renderMmList(); });
-        });
-      })(i);
+      del.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (pi === idx) { stopCurrent(); idx = 0; showTitle(); }
+        else if (pi < idx) idx--;
+        extra.splice(i, 1);
+        savePlaylist(); syncSideButtons(); renderMmList();
+      });
+      row.addEventListener('click', function() { go(pi); });
       row.appendChild(del);
       mmList.appendChild(row);
     });
@@ -2693,14 +2711,12 @@ var SectionAdmin = (function () {
   }
 
   function openMusicMgr() {
-    loadPlaylist(); renderMmList();
+    loadPlaylist(); syncSideButtons(); renderMmList();
     if (mmTitleIn) mmTitleIn.value = '';
     if (mmFileIn)  mmFileIn.value  = '';
     if (mmOverlay) mmOverlay.classList.add('open');
   }
-  function closeMusicMgr() {
-    if (mmOverlay) mmOverlay.classList.remove('open');
-  }
+  function closeMusicMgr() { if (mmOverlay) mmOverlay.classList.remove('open'); }
 
   if (adminMusicBtn) adminMusicBtn.addEventListener('click', openMusicMgr);
   if (mmClose)   mmClose.addEventListener('click', closeMusicMgr);
@@ -2711,8 +2727,8 @@ var SectionAdmin = (function () {
     var file = (mmFileIn  ? mmFileIn.value.trim()  : '') || '';
     if (!file) { mmFileIn && mmFileIn.focus(); return; }
     if (!name) name = file.replace(/\.[^.]+$/, '');
-    playlist.push({ name: name, file: file });
-    savePlaylist();
+    extra.push({ name: name, file: file });
+    savePlaylist(); syncSideButtons();
     if (mmTitleIn) mmTitleIn.value = '';
     if (mmFileIn)  mmFileIn.value  = '';
     renderMmList();
@@ -2722,15 +2738,14 @@ var SectionAdmin = (function () {
     if (el) el.addEventListener('keydown', function(e) { if (e.key === 'Enter') mmAddBtn && mmAddBtn.click(); });
   });
 
-  loadPlaylist();
-  if (titleEl && playlist[0]) titleEl.textContent = playlist[0].name || playlist[0].file;
+  loadPlaylist(); syncSideButtons(); showTitle();
+  playBtn.setAttribute('aria-label', 'Play music: ' + FEATURED.name);
 
   window.MusicPlayer = {
     refresh: function() {
-      var wasEmpty = !playlist.length;
       loadPlaylist();
-      if (titleEl && playlist[0]) titleEl.textContent = playlist[0].name || playlist[0].file;
-      if (wasEmpty && playlist.length && audio.paused) tryAutoplay();
+      if (idx >= playlist().length) idx = 0;
+      syncSideButtons(); showTitle();
     }
   };
 })();
