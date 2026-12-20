@@ -4285,3 +4285,27 @@ footer { padding: 2.5rem 1.2rem calc(2rem + env(safe-area-inset-bottom)) !import
   padding: 0.6rem 1.5rem 1.2rem;
 }
 .mobile-menu a { padding: 0.75rem 0; }
+
+/* ---------- Korean: break between words, not inside them ---------- */
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* ---------- Projects grid: never wider than the phone ---------- */
+.projects-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Contact values on the narrowest phones ---------- */
+.ccard-val { overflow-wrap: normal; word-break: normal; }
+@media (max-width: 359px) {
+  .ccard { padding: 0.8rem 0.85rem; gap: 0.65rem; }
+  .ccard-val { font-size: 0.82rem; }
+  .ccard-arrow { display: none; }
+}
+
+/* ---------- Expanded certificate: icon + badge on top, text full width ---------- */
+.cert-card.cc-expanded .cc-left {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.cert-card.cc-expanded .cc-left .cert-body { flex: 1 1 100%; order: 3; min-width: 0; }
+.cert-card.cc-expanded .cc-left .cert-badge { margin-left: auto; white-space: nowrap; }
