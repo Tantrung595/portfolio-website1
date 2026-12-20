@@ -239,7 +239,7 @@ function compressImage(dataUrl, callback) {
           ctx.beginPath();
           ctx.moveTo(dots[i].x, dots[i].y);
           ctx.lineTo(dots[j].x, dots[j].y);
-          ctx.strokeStyle = `rgba(192,88,58,${0.10 * (1 - dist / 120)})`;
+          ctx.strokeStyle = `rgba(122,62,38,${0.10 * (1 - dist / 120)})`;
           ctx.lineWidth = 0.6;
           ctx.stroke();
         }
@@ -250,7 +250,7 @@ function compressImage(dataUrl, callback) {
     dots.forEach(d => {
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0,71,171,${0.25 + d.a * 0.35})`;
+      ctx.fillStyle = `rgba(122,62,38,${0.22 + d.a * 0.3})`;
       ctx.fill();
 
       // Move
@@ -1052,7 +1052,7 @@ const ContentEditor = (function () {
     var rb = document.getElementById('adminResetBtn');
     if (rb) rb.classList.add('visible');
     var eb = document.getElementById('adminEditBtn');
-    if (eb) eb.style.background = 'rgba(0,71,171,0.25)';
+    if (eb) eb.style.background = 'rgba(12,69,176,0.25)';
     showFlash('✏️ Click any highlighted text to edit. Click 💾 Save when done.', 4000);
   }
 
