@@ -2746,10 +2746,10 @@ var SectionAdmin = (function () {
   var submitBtn = document.getElementById('cfSubmit');
   if (!form) return;
 
-  function showToast(text, color) {
+  function showToast(en, kr, color) {
     var t = document.createElement('div');
-    t.textContent = text;
-    t.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:' + color + ';color:#000;padding:0.65rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.88rem;z-index:9999;pointer-events:none;white-space:nowrap;';
+    t.textContent = (typeof lang !== 'undefined' && lang === 'kr') ? kr : en;
+    t.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:' + color + ';color:#000;padding:0.65rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.88rem;z-index:9999;pointer-events:none;max-width:90vw;width:max-content;text-align:center;';
     document.body.appendChild(t);
     setTimeout(function(){ t.remove(); }, 3000);
   }
@@ -2766,7 +2766,7 @@ var SectionAdmin = (function () {
     if (!name)  { nameEl.classList.add('error');  valid = false; }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailEl.classList.add('error'); valid = false; }
     if (!msg)   { msgEl.classList.add('error');   valid = false; }
-    if (!valid) { showToast('⚠ Please fill in all fields correctly.', '#fbbf24'); return; }
+    if (!valid) { showToast('⚠ Please fill in all fields correctly.', '⚠ 모든 항목을 올바르게 입력해 주세요.', '#fbbf24'); return; }
 
     submitBtn.disabled = true;
     fetch('https://api.web3forms.com/submit', {
@@ -2784,13 +2784,13 @@ var SectionAdmin = (function () {
     .then(function(data) {
       if (data.success) {
         form.reset();
-        showToast('✓ Message sent!', '#34d399');
+        showToast('✓ Message sent!', '✓ 메시지가 전송되었습니다!', '#34d399');
       } else {
-        showToast('⚠ Failed to send. Try again.', '#fbbf24');
+        showToast('⚠ Failed to send. Please try again.', '⚠ 전송에 실패했습니다. 다시 시도해 주세요.', '#fbbf24');
       }
     })
     .catch(function() {
-      showToast('⚠ Network error. Try again.', '#fbbf24');
+      showToast('⚠ Network error. Please try again.', '⚠ 네트워크 오류입니다. 다시 시도해 주세요.', '#fbbf24');
     })
     .finally(function() {
       submitBtn.disabled = false;
