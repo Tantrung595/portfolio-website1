@@ -385,13 +385,13 @@ startTyped();
    COUNTER ANIMATION
 ============================================ */
 function animateCounter(el) {
-  const target = parseInt(el.dataset.target, 10);
-  let current = 0;
-  const increment = Math.ceil(target / 40);
+  const target = parseFloat(el.dataset.target);
+  const decimals = parseInt(el.dataset.decimals || '0', 10);
+  let step = 0;
   const timer = setInterval(() => {
-    current = Math.min(current + increment, target);
-    el.textContent = current + (target > 10 ? '+' : '');
-    if (current >= target) clearInterval(timer);
+    step = Math.min(step + 1, 40);
+    el.textContent = (target * step / 40).toFixed(decimals);
+    if (step >= 40) clearInterval(timer);
   }, 40);
 }
 
@@ -2019,7 +2019,7 @@ var SectionAdmin = (function () {
         '<p class="edu-school">'+escH(item.school||'')+'</p>'+
         (item.location ? '<p class="edu-location">📍 '+escH(item.location)+'</p>' : '')+
         '<p class="edu-desc">'+escH(item.desc||'')+'</p>'+
-      '</div><div class="click-hint">Click to view</div></div>';
+      '</div><div class="click-hint" data-en="Click to view" data-kr="클릭하여 보기">Click to view</div></div>';
     var card = div.querySelector('.edu-card');
     if (card) applyCardTilt(card);
     addItemAdmin(div, 'edu', item.id);
@@ -2092,7 +2092,7 @@ var SectionAdmin = (function () {
         '<p class="cert-org">'+escH(item.org||'')+'</p>'+
         '<span class="cert-date">'+escH(item.date||'')+'</span>'+
       '</div>'+
-      '<div class="click-hint">Click to view</div>';
+      '<div class="click-hint" data-en="Click to view" data-kr="클릭하여 보기">Click to view</div>';
     addItemAdmin(div, 'cert', item.id);
     observer.observe(div);
     return div;
@@ -2119,7 +2119,7 @@ var SectionAdmin = (function () {
         '<div class="act-photos-strip"></div>'+
       '</div>'+
       '<span class="act-tag" data-en="'+escH(statEn)+'" data-kr="'+escH(statKr)+'">'+escH(curLang==='kr'?statKr:statEn)+'</span>'+
-      '<div class="click-hint">Click to view photos</div>';
+      '<div class="click-hint" data-en="Click to view photos" data-kr="클릭하여 사진 보기">Click to view photos</div>';
     if (actImgs.length) {
       div.querySelector('.click-hint').style.display = 'flex';
       div.classList.add('has-photos');
@@ -2995,15 +2995,15 @@ window.addEventListener('scroll', () => {
     if (done) return;
     done = true;
     nums.forEach(function(el) {
-      var target = parseInt(el.dataset.target, 10);
-      var hasSuffix = el.dataset.target === '43';
+      var target = parseFloat(el.dataset.target);
+      var decimals = parseInt(el.dataset.decimals || '0', 10);
       var start = Date.now();
       var dur = 1600;
       (function tick() {
         var t = Math.min((Date.now() - start) / dur, 1);
-        el.textContent = Math.round(easeOut(t) * target) + (hasSuffix ? '+' : '');
+        el.textContent = (easeOut(t) * target).toFixed(decimals);
         if (t < 1) requestAnimationFrame(tick);
-        else el.textContent = target + (hasSuffix ? '+' : '');
+        else el.textContent = target.toFixed(decimals);
       })();
     });
   }
