@@ -4438,3 +4438,36 @@ footer { background: rgba(223,191,160,0.55) !important; -webkit-backdrop-filter:
 
 /* Text sitting directly on the sand: faint light edge for legibility */
 .hero-desc, .about-content > p, .cf-desc, .stat-label, .hero-tag, .section-header h2, .edu-year, footer p { text-shadow: 0 1px 1px rgba(250,238,222,0.75); }
+
+/* ==========================================================
+   BEACH DETAILS: umbrella, starfish, shells lying on the sand
+========================================================== */
+section, #hero { position: relative; overflow-x: clip; }
+section > .container, .hero-inner, .scroll-hint { position: relative; z-index: 1; }
+.deco { position: absolute; z-index: 0; pointer-events: none; user-select: none; height: auto; }
+.deco-umbrella  { width: 560px; top: -40px; right: -170px; transform: rotate(-8deg); }
+.deco-star-a    { width: 120px; left: 3%;  bottom: 8%;  transform: rotate(-18deg); }
+.deco-spiral-a  { width: 84px;  right: 5%; top: 14%;    transform: rotate(25deg); }
+.deco-scallop-a { width: 120px; left: 4%;  top: 10%;    transform: rotate(-24deg); }
+.deco-star-b    { width: 96px;  right: 4%; top: 10%;    transform: rotate(14deg); }
+.deco-spiral-b  { width: 70px;  left: 5%;  top: 16%;    transform: rotate(-40deg); }
+.deco-scallop-b { width: 104px; right: 6%; bottom: 10%; transform: rotate(30deg); }
+.deco-star-c    { width: 110px; right: 7%; top: 9%;     transform: rotate(-30deg); }
+.deco-scallop-c { width: 96px;  left: 4%;  bottom: 6%;  transform: rotate(12deg); }
+@media (max-width: 1240px) {
+  .deco-umbrella { width: 440px; right: -190px; top: -20px; }
+  .deco-star-a, .deco-scallop-a, .deco-spiral-b, .deco-scallop-c { left: -2%; }
+  .deco-spiral-a, .deco-star-b, .deco-scallop-b, .deco-star-c { right: -1%; }
+}
+/* Phones: fewer, smaller details tucked at the edges */
+.deco-umbrella  { width: 250px; top: 52px; right: -120px; left: auto; }
+.deco-star-a    { width: 70px; left: -14px; bottom: 2%; }
+.deco-spiral-a  { width: 54px; right: -10px; top: 3.2rem; }
+.deco-scallop-a { width: 72px; left: auto; right: -12px; top: 2.6rem; }
+.deco-star-b    { width: 64px; right: -10px; top: 2.8rem; }
+.deco-spiral-b  { width: 50px; left: auto; right: -8px; top: 3.4rem; }
+.deco-scallop-b { display: none; }
+.deco-star-c    { width: 64px; right: -10px; top: 3rem; }
+.deco-scallop-c { width: 64px; left: -12px; bottom: 1.5%; }
+.deco-hero-star  { width: 60px; left: -10px; bottom: 2%; transform: rotate(22deg); }
+.deco-hero-shell { display: none; }
